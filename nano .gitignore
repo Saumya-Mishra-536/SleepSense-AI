@@ -1,0 +1,6 @@
+Dataset/*.pkl
+Data/
+Visualizations/
+__pycache__/
+*.pyc
+.DS_Store
