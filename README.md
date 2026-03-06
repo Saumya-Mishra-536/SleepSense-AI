@@ -1,35 +1,35 @@
-# SleepSense-AI: Sleep Apnea Detection using Physiological Signals
+# SleepSense-AI: Detection of Breathing Irregularities During Sleep
 
-SleepSense-AI is a machine learning pipeline designed to detect **breathing irregularities during sleep**, such as **Apnea** and **Hypopnea**, using physiological signals recorded during overnight sleep studies.
+SleepSense-AI is a machine learning pipeline designed to detect **breathing irregularities during sleep**, such as **Apnea** and **Hypopnea**, using physiological signals collected during overnight sleep studies.
 
-The project processes raw physiological signals, performs signal filtering and window segmentation, generates a labeled dataset, and trains a **1D Convolutional Neural Network (CNN)** to classify breathing events.
+The system processes raw physiological signals, applies signal filtering, converts the signals into labeled time windows, and trains a **1D Convolutional Neural Network (CNN)** to classify breathing events.
 
 ---
 
 # Overview
 
-Sleep disorders such as **sleep apnea** can significantly impact health. Detecting abnormal breathing patterns during sleep can help in early diagnosis and treatment.
+Sleep disorders like **sleep apnea** can significantly affect overall health. Detecting abnormal breathing patterns during sleep helps in early diagnosis and treatment.
 
-This project analyzes physiological signals recorded during sleep, including:
+This project analyzes physiological signals recorded overnight and automatically detects abnormal breathing patterns using signal processing and deep learning techniques.
+
+The signals used in this project include:
 
 * **Nasal Airflow**
 * **Thoracic Movement**
 * **SpO₂ (Oxygen Saturation)**
 
-Using signal processing and deep learning techniques, the system automatically detects abnormal breathing patterns.
-
 ---
 
 # Dataset
 
-The raw dataset is large and therefore not stored directly in this repository.
+The raw data and processed dataset are too large to be stored directly in this GitHub repository.
 
-You can download it from Kaggle:
+They are hosted on Kaggle and can be downloaded from the following link:
 
-**Dataset Link:**
-(Add your Kaggle dataset link here)
+**Kaggle Profile:**
+https://www.kaggle.com/saumyamishra536
 
-After downloading, extract the dataset so the project structure looks like:
+Download the dataset from Kaggle and extract it into the project directory so that the folder structure becomes:
 
 ```
 SleepSense-AI
@@ -42,16 +42,22 @@ SleepSense-AI
 │   └── AP05
 │
 ├── Dataset
+│   ├── breathing_dataset.csv
+│   └── breathing_dataset.pkl
 │
 ├── scripts
 ├── models
+├── requirements.txt
+└── README.md
 ```
+
+After downloading and extracting the files, the scripts in this repository will run correctly.
 
 ---
 
 # Physiological Signals
 
-Each participant recording contains approximately **8 hours of sleep data**.
+Each participant contains approximately **8 hours of overnight sleep recordings**.
 
 ### Nasal Airflow
 
@@ -61,27 +67,27 @@ Each participant recording contains approximately **8 hours of sleep data**.
 ### Thoracic Movement
 
 * Sampling rate: **32 Hz**
-* Measures chest expansion during breathing.
+* Measures chest movement during breathing.
 
 ### SpO₂ (Oxygen Saturation)
 
 * Sampling rate: **4 Hz**
-* Indicates blood oxygen levels.
+* Indicates oxygen levels in blood.
 
 Additional files include:
 
-* **Flow Events** → annotated breathing irregularities
-* **Sleep Profile** → sleep stage information
+* **Flow Events file** → annotated breathing irregularities
+* **Sleep Profile file** → sleep stage information over time
 
 ---
 
 # Project Pipeline
 
-The project consists of three main stages:
+The project workflow consists of three main stages:
 
-1. **Visualization of physiological signals**
-2. **Signal preprocessing and dataset creation**
-3. **Model training and evaluation**
+1. **Data Visualization**
+2. **Signal Preprocessing and Dataset Creation**
+3. **Model Training and Evaluation**
 
 ---
 
@@ -94,7 +100,7 @@ git clone https://github.com/Saumya-Mishra-536/SleepSense-AI.git
 cd SleepSense-AI
 ```
 
-Install dependencies:
+Install required dependencies:
 
 ```bash
 pip install -r requirements.txt
@@ -102,44 +108,80 @@ pip install -r requirements.txt
 
 ---
 
-# Visualization
+# Data Visualization
 
-Generate a PDF visualization for a participant:
+The visualization script helps explore the physiological signals and understand breathing patterns.
+
+Run:
 
 ```bash
 python scripts/vis.py -name "Data/AP01"
 ```
 
-Output:
+This generates a PDF file:
 
 ```
 Visualizations/AP01_visualization.pdf
 ```
 
-The visualization includes:
+The PDF includes:
 
-* Nasal airflow signal
-* Thoracic movement signal
-* SpO₂ signal
-* Sleep hypnogram
-* Highlighted breathing events
+* Nasal airflow signal with breathing events highlighted
+* Thoracic movement signal with event annotations
+* SpO₂ signal with breathing events
+* Sleep hypnogram showing sleep stages
 
 ---
 
-# Dataset Creation
+# Signal Preprocessing and Dataset Creation
 
-Convert the raw physiological signals into labeled windows.
+To prepare the signals for machine learning, the following preprocessing steps are applied.
+
+Run:
 
 ```bash
 python scripts/create_dataset.py -in_dir "Data" -out_dir "Dataset"
 ```
 
-Processing steps:
+### Processing Steps
 
-* Apply **bandpass filtering (0.17–0.4 Hz)** to isolate breathing frequencies
-* Split signals into **30-second windows**
-* Use **50% overlap between windows**
-* Label windows using annotated breathing events
+**1. Breathing Frequency Filtering**
+
+Normal breathing occurs between:
+
+```
+10 – 24 breaths per minute
+```
+
+Which corresponds approximately to:
+
+```
+0.17 Hz – 0.4 Hz
+```
+
+A **bandpass filter** is applied to isolate these frequencies and remove noise.
+
+---
+
+**2. Window Segmentation**
+
+Signals are split into time windows:
+
+* Window length: **30 seconds**
+* Overlap: **50%**
+
+This generates multiple training samples from the continuous signal.
+
+---
+
+**3. Window Labeling**
+
+Labels are assigned based on overlap with annotated breathing events.
+
+Rules:
+
+* If a window overlaps **more than 50%** with a breathing event → assign that event label.
+* Otherwise → label the window as **Normal**.
 
 Possible labels:
 
@@ -147,23 +189,26 @@ Possible labels:
 * Hypopnea
 * Obstructive Apnea
 
-The processed dataset is saved as:
+The resulting dataset is saved as:
 
 ```
 Dataset/breathing_dataset.csv
+Dataset/breathing_dataset.pkl
 ```
 
 ---
 
 # Model Training
 
-Train the CNN model using leave-one-participant-out cross validation.
+A **1D Convolutional Neural Network (CNN)** is trained to classify breathing patterns.
+
+Run:
 
 ```bash
 python scripts/train_model.py -dataset "Dataset/breathing_dataset.pkl" -epochs 30
 ```
 
-The model learns breathing patterns from physiological signals.
+The model learns patterns in physiological signals that correspond to abnormal breathing events.
 
 ---
 
@@ -177,20 +222,20 @@ Procedure:
 2. Test on **1 participant**
 3. Repeat for all participants
 
-This ensures the model generalizes across individuals.
+This ensures the model generalizes across different individuals.
 
 ---
 
 # Evaluation Metrics
 
-The following metrics are reported:
+The following metrics are reported for each fold:
 
 * **Accuracy**
 * **Precision**
 * **Recall**
 * **Confusion Matrix**
 
-These metrics measure the performance of the breathing event classifier.
+These metrics help evaluate the model’s performance in detecting breathing irregularities.
 
 ---
 
@@ -220,18 +265,18 @@ SleepSense-AI
 
 # Implementation Notes
 
-* Signal names vary across participants (e.g., *Flow*, *Flow Nasal*, *Flow Signal*).
-  The scripts automatically detect and handle these variations.
+* Signal names vary across participants (for example: *Flow*, *Flow Nasal*, *Flow Signal*).
+  The scripts automatically handle these variations.
 
-* Signal sampling rates:
+* Sampling rates differ across signals:
 
-  * Airflow → **32 Hz**
-  * Thoracic movement → **32 Hz**
+  * Nasal Airflow → **32 Hz**
+  * Thoracic Movement → **32 Hz**
   * SpO₂ → **4 Hz**
 
-* SpO₂ signals are **upsampled to 32 Hz** for CNN input.
+* SpO₂ signals are **upsampled to 32 Hz** so that all channels match the CNN input length.
 
-* **Class imbalance** exists since most windows correspond to normal breathing.
+* The dataset is **class imbalanced**, since most windows correspond to normal breathing.
   Class weights are used during training.
 
 ---
@@ -254,3 +299,6 @@ SleepSense-AI
 
 GitHub:
 https://github.com/Saumya-Mishra-536
+
+Kaggle:
+https://www.kaggle.com/saumyamishra536
